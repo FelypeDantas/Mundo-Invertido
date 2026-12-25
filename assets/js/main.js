@@ -1,7 +1,7 @@
 // ==========================
 // ELEMENTOS DO DOM
 // ==========================
-const btnSubscribe = document.getElementById("btnSubscribe");
+const characterForm = document.getElementById("character-form");
 
 const txtName = document.getElementById("txtName");
 const txtEmail = document.getElementById("txtEmail");
@@ -13,12 +13,14 @@ const formSection = document.getElementById("section-form");
 // ==========================
 // EVENTOS
 // ==========================
-btnSubscribe.addEventListener("click", handleSubmit);
+characterForm.addEventListener("submit", handleSubmit);
 
 // ==========================
 // FUNÇÕES PRINCIPAIS
 // ==========================
-function handleSubmit() {
+function handleSubmit(event) {
+  event.preventDefault();
+
   if (!validateForm()) return;
 
   const characterData = createCharacter();
@@ -31,18 +33,36 @@ function handleSubmit() {
 // VALIDAÇÃO
 // ==========================
 function validateForm() {
-  if (
-    !txtName.value ||
-    !txtEmail.value ||
-    !txtLevel.value ||
-    !txtCharacter.value
-  ) {
-    alert("⚠️ Todos os campos são obrigatórios!");
+  const requiredFields = [
+    { field: txtName, message: "Informe seu nome." },
+    { field: txtEmail, message: "Informe seu e-mail." },
+    { field: txtLevel, message: "Informe um level válido." },
+    { field: txtCharacter, message: "Conte um pouco sobre seu personagem." }
+  ];
+
+  for (const { field, message } of requiredFields) {
+    field.setCustomValidity("");
+
+    if (!field.value.trim()) {
+      field.setCustomValidity(message);
+      field.reportValidity();
+      field.setCustomValidity("");
+      return false;
+    }
+  }
+
+  // Aproveita as validações nativas de e-mail, número, mínimo e step do HTML.
+  if (!characterForm.checkValidity()) {
+    characterForm.reportValidity();
     return false;
   }
 
-  if (isNaN(txtLevel.value) || txtLevel.value <= 0) {
-    alert("🎲 Level inválido. Use um número positivo.");
+  const level = Number(txtLevel.value);
+
+  if (!Number.isFinite(level) || !Number.isInteger(level) || level <= 0) {
+    txtLevel.setCustomValidity("O level deve ser um número inteiro maior que zero.");
+    txtLevel.reportValidity();
+    txtLevel.setCustomValidity("");
     return false;
   }
 
