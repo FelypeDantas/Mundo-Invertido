@@ -564,7 +564,7 @@ footer::after{
 
 .character-actions .edit-character-button:hover:not(:disabled) {
   background-color: var(--highLight-color);
-  color: var(--page-background);
+  color: var(--field-background-color);
 }
 
 #section-form .form-container form #cancel-edit-button {
