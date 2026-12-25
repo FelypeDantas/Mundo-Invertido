@@ -27,7 +27,11 @@ function handleSubmit(event) {
   const characterData = createCharacter();
   const wasSaved = saveCharacter(characterData);
 
-  renderCharacterSheet(characterData);
+  if (wasSaved) {
+    restoreCharacters();
+  } else {
+    renderCharacterSheet(characterData, null);
+  }
   clearForm();
 
   if (!wasSaved) {
@@ -143,7 +147,10 @@ function saveCharacter(character) {
 function restoreCharacters() {
   try {
     const storedData = localStorage.getItem("characters");
-    if (!storedData) return;
+    if (storedData === null) {
+      renderCharacterList([]);
+      return;
+    }
 
     const characters = JSON.parse(storedData);
     if (!Array.isArray(characters)) {
@@ -151,9 +158,65 @@ function restoreCharacters() {
       return;
     }
 
-    characters.filter(isValidCharacter).forEach(renderCharacterSheet);
+    const validCharacters = characters
+      .map((character, index) => ({ character, index }))
+      .filter(({ character }) => isValidCharacter(character));
+
+    renderCharacterList(validCharacters);
   } catch (error) {
     console.error("Não foi possível recuperar as fichas salvas.", error);
+  }
+}
+
+function renderCharacterList(characters) {
+  const characterList = getCharacterListElement();
+  characterList.replaceChildren();
+
+  const listTitle = document.createElement("h3");
+  listTitle.textContent = "📚 Fichas de aventureiros";
+  characterList.appendChild(listTitle);
+
+  characters.forEach(({ character, index }) => {
+    renderCharacterSheet(character, index);
+  });
+}
+
+function getCharacterListElement() {
+  let characterList = formSection.querySelector(".character-list");
+
+  if (!characterList) {
+    characterList = document.createElement("div");
+    characterList.classList.add("character-list");
+    formSection.appendChild(characterList);
+  }
+
+  return characterList;
+}
+
+function deleteCharacter(index) {
+  if (!Number.isInteger(index) || index < 0) {
+    alert("Esta ficha não está salva no navegador e não pode ser excluída daqui.");
+    return;
+  }
+
+  const confirmed = confirm("Tem certeza de que deseja excluir esta ficha? Essa ação não pode ser desfeita.");
+  if (!confirmed) return;
+
+  try {
+    const storedData = localStorage.getItem("characters");
+    const characters = storedData ? JSON.parse(storedData) : [];
+
+    if (!Array.isArray(characters) || index >= characters.length) {
+      alert("Não foi possível localizar esta ficha. Atualize a página e tente novamente.");
+      return;
+    }
+
+    characters.splice(index, 1);
+    localStorage.setItem("characters", JSON.stringify(characters));
+    restoreCharacters();
+  } catch (error) {
+    console.error("Não foi possível excluir a ficha.", error);
+    alert("Não foi possível excluir a ficha. O armazenamento do navegador pode estar indisponível.");
   }
 }
 
@@ -172,24 +235,13 @@ function isValidCharacter(character) {
 // ==========================
 // RENDERIZAÇÃO DA FICHA
 // ==========================
-function renderCharacterSheet(character) {
-  let characterList = formSection.querySelector(".character-list");
-
-  if (!characterList) {
-    characterList = document.createElement("div");
-    characterList.classList.add("character-list");
-
-    const listTitle = document.createElement("h3");
-    listTitle.textContent = "📚 Fichas de aventureiros";
-    characterList.appendChild(listTitle);
-    formSection.appendChild(characterList);
-  }
-
-  const sheet = document.createElement("div");
+function renderCharacterSheet(character, storageIndex = null) {
+  const characterList = getCharacterListElement();
+  const sheet = document.createElement("article");
   sheet.classList.add("character-sheet");
 
   const title = document.createElement("h3");
-  title.textContent = "📜 Ficha do Personagem";
+  title.textContent = character.name;
   sheet.appendChild(title);
 
   // Insere os dados como texto, nunca como HTML interpretável.
@@ -202,10 +254,16 @@ function renderCharacterSheet(character) {
     sheet.appendChild(paragraph);
   }
 
-  appendField("Nome:", character.name);
   appendField("Classe:", character.class);
   appendField("Level:", character.level);
   appendField("Alinhamento:", character.alignment);
+
+  const details = document.createElement("details");
+  details.classList.add("character-details");
+
+  const summary = document.createElement("summary");
+  summary.textContent = "Ver detalhes";
+  details.appendChild(summary);
 
   const story = document.createElement("div");
   story.classList.add("character-story");
@@ -217,13 +275,27 @@ function renderCharacterSheet(character) {
   storyText.textContent = character.backstory;
 
   story.append(storyLabel, storyText);
-  sheet.appendChild(story);
+  details.appendChild(story);
 
   const date = document.createElement("span");
   date.classList.add("character-date");
   date.textContent = `Criado em: ${character.createdAt}`;
-  sheet.appendChild(date);
+  details.appendChild(date);
 
+  sheet.appendChild(details);
+
+  const actions = document.createElement("div");
+  actions.classList.add("character-actions");
+
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.classList.add("delete-character-button");
+  deleteButton.textContent = "Excluir ficha";
+  deleteButton.disabled = !Number.isInteger(storageIndex);
+  deleteButton.addEventListener("click", () => deleteCharacter(storageIndex));
+  actions.appendChild(deleteButton);
+
+  sheet.appendChild(actions);
   characterList.appendChild(sheet);
 }
 
