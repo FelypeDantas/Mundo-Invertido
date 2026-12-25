@@ -14,7 +14,7 @@ const formSection = document.getElementById("section-form");
 // EVENTOS
 // ==========================
 characterForm.addEventListener("submit", handleSubmit);
-restoreLastCharacter();
+restoreCharacters();
 
 // ==========================
 // FUNÇÕES PRINCIPAIS
@@ -139,8 +139,8 @@ function saveCharacter(character) {
   }
 }
 
-// Recupera a ficha mais recente após atualizar ou reabrir a página.
-function restoreLastCharacter() {
+// Recupera todas as fichas válidas após atualizar ou reabrir a página.
+function restoreCharacters() {
   try {
     const storedData = localStorage.getItem("characters");
     if (!storedData) return;
@@ -151,27 +151,39 @@ function restoreLastCharacter() {
       return;
     }
 
-    const lastCharacter = [...characters].reverse().find((character) =>
-      character &&
-      typeof character.name === "string" &&
-      typeof character.class === "string" &&
-      Number.isFinite(character.level) &&
-      typeof character.alignment === "string" &&
-      typeof character.backstory === "string" &&
-      typeof character.createdAt === "string"
-    );
-
-    if (lastCharacter) renderCharacterSheet(lastCharacter);
+    characters.filter(isValidCharacter).forEach(renderCharacterSheet);
   } catch (error) {
-    console.error("Não foi possível recuperar a ficha salva.", error);
+    console.error("Não foi possível recuperar as fichas salvas.", error);
   }
+}
+
+function isValidCharacter(character) {
+  return Boolean(
+    character &&
+    typeof character.name === "string" &&
+    typeof character.class === "string" &&
+    Number.isFinite(character.level) &&
+    typeof character.alignment === "string" &&
+    typeof character.backstory === "string" &&
+    typeof character.createdAt === "string"
+  );
 }
 
 // ==========================
 // RENDERIZAÇÃO DA FICHA
 // ==========================
 function renderCharacterSheet(character) {
-  removeOldSheet();
+  let characterList = formSection.querySelector(".character-list");
+
+  if (!characterList) {
+    characterList = document.createElement("div");
+    characterList.classList.add("character-list");
+
+    const listTitle = document.createElement("h3");
+    listTitle.textContent = "📚 Fichas de aventureiros";
+    characterList.appendChild(listTitle);
+    formSection.appendChild(characterList);
+  }
 
   const sheet = document.createElement("div");
   sheet.classList.add("character-sheet");
@@ -212,11 +224,7 @@ function renderCharacterSheet(character) {
   date.textContent = `Criado em: ${character.createdAt}`;
   sheet.appendChild(date);
 
-  formSection.appendChild(sheet);
-}
-function removeOldSheet() {
-  const oldSheet = document.querySelector(".character-sheet");
-  if (oldSheet) oldSheet.remove();
+  characterList.appendChild(sheet);
 }
 
 // ==========================
