@@ -14,6 +14,7 @@ const formSection = document.getElementById("section-form");
 // EVENTOS
 // ==========================
 characterForm.addEventListener("submit", handleSubmit);
+restoreLastCharacter();
 
 // ==========================
 // FUNÇÕES PRINCIPAIS
@@ -135,6 +136,34 @@ function saveCharacter(character) {
   } catch (error) {
     console.error("Não foi possível acessar ou atualizar o armazenamento local.", error);
     return false;
+  }
+}
+
+// Recupera a ficha mais recente após atualizar ou reabrir a página.
+function restoreLastCharacter() {
+  try {
+    const storedData = localStorage.getItem("characters");
+    if (!storedData) return;
+
+    const characters = JSON.parse(storedData);
+    if (!Array.isArray(characters)) {
+      console.error("Não foi possível restaurar as fichas: o formato salvo é inválido.");
+      return;
+    }
+
+    const lastCharacter = [...characters].reverse().find((character) =>
+      character &&
+      typeof character.name === "string" &&
+      typeof character.class === "string" &&
+      Number.isFinite(character.level) &&
+      typeof character.alignment === "string" &&
+      typeof character.backstory === "string" &&
+      typeof character.createdAt === "string"
+    );
+
+    if (lastCharacter) renderCharacterSheet(lastCharacter);
+  } catch (error) {
+    console.error("Não foi possível recuperar a ficha salva.", error);
   }
 }
 
