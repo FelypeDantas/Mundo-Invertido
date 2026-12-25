@@ -24,9 +24,17 @@ function handleSubmit(event) {
   if (!validateForm()) return;
 
   const characterData = createCharacter();
-  saveCharacter(characterData);
+  const wasSaved = saveCharacter(characterData);
+
   renderCharacterSheet(characterData);
   clearForm();
+
+  if (!wasSaved) {
+    alert(
+      "A ficha foi criada nesta página, mas não foi possível salvá-la no navegador. " +
+      "Mantenha esta página aberta para não perder a ficha."
+    );
+  }
 }
 
 // ==========================
@@ -103,9 +111,31 @@ function getAlignment() {
 // STORAGE
 // ==========================
 function saveCharacter(character) {
-  const characters = JSON.parse(localStorage.getItem("characters")) || [];
-  characters.push(character);
-  localStorage.setItem("characters", JSON.stringify(characters));
+  try {
+    const storedData = localStorage.getItem("characters");
+    let characters = [];
+
+    if (storedData !== null) {
+      try {
+        characters = JSON.parse(storedData);
+      } catch (error) {
+        console.error("Os dados salvos dos personagens estão corrompidos.", error);
+        return false;
+      }
+
+      if (!Array.isArray(characters)) {
+        console.error("O formato dos dados salvos dos personagens é inválido.");
+        return false;
+      }
+    }
+
+    characters.push(character);
+    localStorage.setItem("characters", JSON.stringify(characters));
+    return true;
+  } catch (error) {
+    console.error("Não foi possível acessar ou atualizar o armazenamento local.", error);
+    return false;
+  }
 }
 
 // ==========================
