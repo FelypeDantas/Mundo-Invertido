@@ -97,27 +97,44 @@ function renderCharacterSheet(character) {
   const sheet = document.createElement("div");
   sheet.classList.add("character-sheet");
 
-  sheet.innerHTML = `
-    <h3>📜 Ficha do Personagem</h3>
+  const title = document.createElement("h3");
+  title.textContent = "📜 Ficha do Personagem";
+  sheet.appendChild(title);
 
-    <p><strong>Nome:</strong> ${character.name}</p>
-    <p><strong>Classe:</strong> ${character.class}</p>
-    <p><strong>Level:</strong> ${character.level}</p>
-    <p><strong>Alinhamento:</strong> ${character.alignment}</p>
+  // Insere os dados como texto, nunca como HTML interpretável.
+  function appendField(label, value) {
+    const paragraph = document.createElement("p");
+    const labelElement = document.createElement("strong");
 
-    <div class="character-story">
-      <strong>História:</strong>
-      <p>${character.backstory}</p>
-    </div>
+    labelElement.textContent = label;
+    paragraph.append(labelElement, document.createTextNode(` ${value}`));
+    sheet.appendChild(paragraph);
+  }
 
-    <span class="character-date">
-      Criado em: ${character.createdAt}
-    </span>
-  `;
+  appendField("Nome:", character.name);
+  appendField("Classe:", character.class);
+  appendField("Level:", character.level);
+  appendField("Alinhamento:", character.alignment);
+
+  const story = document.createElement("div");
+  story.classList.add("character-story");
+
+  const storyLabel = document.createElement("strong");
+  storyLabel.textContent = "História:";
+
+  const storyText = document.createElement("p");
+  storyText.textContent = character.backstory;
+
+  story.append(storyLabel, storyText);
+  sheet.appendChild(story);
+
+  const date = document.createElement("span");
+  date.classList.add("character-date");
+  date.textContent = `Criado em: ${character.createdAt}`;
+  sheet.appendChild(date);
 
   formSection.appendChild(sheet);
 }
-
 function removeOldSheet() {
   const oldSheet = document.querySelector(".character-sheet");
   if (oldSheet) oldSheet.remove();
