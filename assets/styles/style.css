@@ -476,3 +476,25 @@ footer::after{
         font-size: 0.9rem; /* Ajustar o tamanho da fonte */
     }
 }
+
+/* Lista de fichas de personagens */
+.character-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+  width: 100%;
+  margin-top: 40px;
+}
+
+.character-list > h3 {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.character-list .character-sheet {
+  width: 100%;
+  max-width: none;
+  margin-top: 0;
+  box-sizing: border-box;
+}
