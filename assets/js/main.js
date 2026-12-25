@@ -9,11 +9,16 @@ const txtLevel = document.getElementById("txtLevel");
 const txtCharacter = document.getElementById("txtCharacter");
 
 const formSection = document.getElementById("section-form");
+const submitButton = document.getElementById("btnSubscribe");
+const cancelEditButton = document.getElementById("cancel-edit-button");
+
+let editingCharacterIndex = null;
 
 // ==========================
 // EVENTOS
 // ==========================
 characterForm.addEventListener("submit", handleSubmit);
+cancelEditButton.addEventListener("click", cancelEdit);
 restoreCharacters();
 
 // ==========================
@@ -24,22 +29,32 @@ function handleSubmit(event) {
 
   if (!validateForm()) return;
 
-  const characterData = createCharacter();
-  const wasSaved = saveCharacter(characterData);
+  const existingCharacter = editingCharacterIndex === null
+    ? null
+    : getStoredCharacter(editingCharacterIndex);
 
-  if (wasSaved) {
-    restoreCharacters();
-  } else {
-    renderCharacterSheet(characterData, null);
+  if (editingCharacterIndex !== null && !existingCharacter) {
+    alert("Não foi possível localizar a ficha que está sendo editada. Atualize a página e tente novamente.");
+    cancelEdit();
+    return;
   }
-  clearForm();
+
+  const characterData = createCharacter(existingCharacter);
+  const wasSaved = editingCharacterIndex === null
+    ? saveCharacter(characterData)
+    : updateCharacter(editingCharacterIndex, characterData);
 
   if (!wasSaved) {
     alert(
-      "A ficha foi criada nesta página, mas não foi possível salvá-la no navegador. " +
-      "Mantenha esta página aberta para não perder a ficha."
+      editingCharacterIndex === null
+        ? "A ficha foi criada nesta página, mas não foi possível salvá-la no navegador. Mantenha esta página aberta para não perder a ficha."
+        : "Não foi possível salvar as alterações. A ficha original foi preservada."
     );
+    return;
   }
+
+  cancelEdit();
+  restoreCharacters();
 }
 
 // ==========================
@@ -85,17 +100,17 @@ function validateForm() {
 // ==========================
 // CRIAÇÃO DO PERSONAGEM
 // ==========================
-function createCharacter() {
+function createCharacter(existingCharacter = null) {
   const level = Number(txtLevel.value);
 
   return {
-    name: txtName.value,
-    email: txtEmail.value,
+    name: txtName.value.trim(),
+    email: txtEmail.value.trim(),
     level,
-    backstory: txtCharacter.value,
+    backstory: txtCharacter.value.trim(),
     class: getClassByLevel(level),
-    alignment: getAlignment(),
-    createdAt: new Date().toLocaleDateString()
+    alignment: existingCharacter ? existingCharacter.alignment : getAlignment(),
+    createdAt: existingCharacter ? existingCharacter.createdAt : new Date().toLocaleDateString()
   };
 }
 
@@ -141,6 +156,68 @@ function saveCharacter(character) {
     console.error("Não foi possível acessar ou atualizar o armazenamento local.", error);
     return false;
   }
+}
+
+function getStoredCharacter(index) {
+  try {
+    const storedData = localStorage.getItem("characters");
+    const characters = storedData ? JSON.parse(storedData) : [];
+
+    if (!Array.isArray(characters) || !isValidCharacter(characters[index])) {
+      return null;
+    }
+
+    return characters[index];
+  } catch (error) {
+    console.error("Não foi possível acessar a ficha selecionada.", error);
+    return null;
+  }
+}
+
+function updateCharacter(index, updatedCharacter) {
+  try {
+    const storedData = localStorage.getItem("characters");
+    const characters = storedData ? JSON.parse(storedData) : [];
+
+    if (!Array.isArray(characters) || !isValidCharacter(characters[index])) {
+      return false;
+    }
+
+    characters[index] = updatedCharacter;
+    localStorage.setItem("characters", JSON.stringify(characters));
+    return true;
+  } catch (error) {
+    console.error("Não foi possível atualizar a ficha.", error);
+    return false;
+  }
+}
+
+function startEditingCharacter(index) {
+  const character = getStoredCharacter(index);
+
+  if (!character) {
+    alert("Não foi possível localizar esta ficha. Atualize a página e tente novamente.");
+    restoreCharacters();
+    return;
+  }
+
+  editingCharacterIndex = index;
+  txtName.value = character.name;
+  txtEmail.value = character.email || "";
+  txtLevel.value = character.level;
+  txtCharacter.value = character.backstory;
+
+  submitButton.textContent = "Salvar alterações";
+  cancelEditButton.hidden = false;
+  characterForm.scrollIntoView({ behavior: "smooth", block: "center" });
+  txtName.focus();
+}
+
+function cancelEdit() {
+  editingCharacterIndex = null;
+  clearForm();
+  submitButton.textContent = "Me inscrever";
+  cancelEditButton.hidden = true;
 }
 
 // Recupera todas as fichas válidas após atualizar ou reabrir a página.
@@ -201,6 +278,11 @@ function deleteCharacter(index) {
 
   const confirmed = confirm("Tem certeza de que deseja excluir esta ficha? Essa ação não pode ser desfeita.");
   if (!confirmed) return;
+
+  // A exclusão pode deslocar os índices. Encerra a edição para evitar alterar outra ficha.
+  if (editingCharacterIndex !== null) {
+    cancelEdit();
+  }
 
   try {
     const storedData = localStorage.getItem("characters");
@@ -286,6 +368,14 @@ function renderCharacterSheet(character, storageIndex = null) {
 
   const actions = document.createElement("div");
   actions.classList.add("character-actions");
+
+  const editButton = document.createElement("button");
+  editButton.type = "button";
+  editButton.classList.add("edit-character-button");
+  editButton.textContent = "Editar ficha";
+  editButton.disabled = !Number.isInteger(storageIndex);
+  editButton.addEventListener("click", () => startEditingCharacter(storageIndex));
+  actions.appendChild(editButton);
 
   const deleteButton = document.createElement("button");
   deleteButton.type = "button";
