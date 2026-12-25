@@ -545,3 +545,46 @@ footer::after{
   cursor: not-allowed;
   opacity: 0.5;
 }
+
+
+/* Ações de edição e exclusão das fichas */
+.character-actions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.character-actions .edit-character-button,
+#section-form .form-container form #cancel-edit-button {
+  padding: 10px 16px;
+  border: 2px solid var(--highLight-color);
+  color: var(--highLight-color);
+  font-size: 0.9rem;
+  letter-spacing: normal;
+}
+
+.character-actions .edit-character-button:hover:not(:disabled) {
+  background-color: var(--highLight-color);
+  color: var(--page-background);
+}
+
+#section-form .form-container form #cancel-edit-button {
+  align-self: center;
+  margin-top: 12px;
+  background: transparent;
+  color: var(--primary-color-contrast);
+  border-color: var(--primary-color-contrast);
+}
+
+#section-form .form-container form #cancel-edit-button:hover {
+  background-color: var(--primary-color-contrast);
+  color: var(--field-background-color);
+}
+
+#section-form .form-container form #cancel-edit-button[hidden] {
+  display: none;
+}
+
+.character-actions .edit-character-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
