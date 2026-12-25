@@ -45,11 +45,13 @@ function handleSubmit(event) {
     : updateCharacter(editingCharacterIndex, characterData);
 
   if (!wasSaved) {
-    alert(
-      editingCharacterIndex === null
-        ? "A ficha foi criada nesta página, mas não foi possível salvá-la no navegador. Mantenha esta página aberta para não perder a ficha."
-        : "Não foi possível salvar as alterações. A ficha original foi preservada."
-    );
+    if (editingCharacterIndex === null) {
+      renderCharacterSheet(characterData, null);
+      clearForm();
+      alert("A ficha foi criada nesta página, mas não foi possível salvá-la no navegador. Mantenha esta página aberta para não perder a ficha.");
+    } else {
+      alert("Não foi possível salvar as alterações. A ficha original foi preservada.");
+    }
     return;
   }
 
