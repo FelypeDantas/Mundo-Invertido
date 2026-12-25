@@ -498,3 +498,50 @@ footer::after{
   margin-top: 0;
   box-sizing: border-box;
 }
+
+/* Detalhes e ações das fichas */
+.character-details {
+  margin-top: 16px;
+  text-align: left;
+}
+
+.character-details summary {
+  color: var(--primary-color);
+  cursor: pointer;
+  font-weight: 700;
+  padding: 8px 0;
+}
+
+.character-details summary:focus-visible,
+.character-actions button:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 3px;
+}
+
+.character-details .character-story {
+  margin-top: 8px;
+}
+
+.character-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.character-actions .delete-character-button {
+  padding: 10px 16px;
+  border: 2px solid var(--primary-color);
+  color: var(--primary-color);
+  font-size: 0.9rem;
+  letter-spacing: normal;
+}
+
+.character-actions .delete-character-button:hover:not(:disabled) {
+  background-color: var(--primary-color);
+  color: var(--primary-color-contrast);
+}
+
+.character-actions .delete-character-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
